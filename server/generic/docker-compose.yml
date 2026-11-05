@@ -1,0 +1,40 @@
+name: agentserve
+services:
+  llama:
+    image: ${LLAMA_IMAGE}
+    container_name: llama
+    ports: ["${LLAMA_PORT}:8080"]
+    volumes: ["../models:/models:ro"]
+    mem_limit: ${MEM_CAP}
+    memswap_limit: ${MEM_CAP}
+    cpus: ${CPUS}
+    command: >
+      -m /models/${MODEL_FILE} --host 0.0.0.0 --port 8080
+      --parallel ${SLOTS} --ctx-size ${CTX} --threads ${THREADS}
+      --metrics --slots --batch-size ${BATCH} --ubatch-size ${UBATCH} --cache-ram ${CACHE_RAM}
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    container_name: cadvisor
+    privileged: true
+    ports: ["${CADVISOR_PORT}:8080"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    ports: ["9090:9090"]
+    volumes: ["./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: grafana
+    ports: ["3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro

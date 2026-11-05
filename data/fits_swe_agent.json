@@ -1,0 +1,68 @@
+page 0 done, 100 trajectories
+page 1 done, 200 trajectories
+page 2 done, 300 trajectories
+{
+ "source": "nebius/SWE-agent-trajectories, first 300 rows; chars/token=4.29 from Llama-3.2-1B tokenizer",
+ "models": [
+  "swe-agent-llama-70b",
+  "swe-agent-llama-8b"
+ ],
+ "steps_per_task": {
+  "p50": 18,
+  "p90": 52,
+  "p99": 167,
+  "mean": 27,
+  "n": 300,
+  "lognormal": {
+   "median": 19,
+   "sigma": 0.78
+  }
+ },
+ "initial_ctx_tokens": {
+  "p50": 2002,
+  "p90": 2217,
+  "p99": 2545,
+  "mean": 2054,
+  "n": 300
+ },
+ "ai_output_tokens_per_step": {
+  "p50": 75,
+  "p90": 195,
+  "p99": 513,
+  "mean": 108,
+  "n": 8150,
+  "lognormal": {
+   "median": 85,
+   "sigma": 0.62
+  }
+ },
+ "tool_observation_tokens_per_step": {
+  "p50": 101,
+  "p90": 930,
+  "p99": 1729,
+  "mean": 335,
+  "n": 8150,
+  "lognormal": {
+   "median": 119,
+   "sigma": 1.66
+  }
+ },
+ "growth_tokens_per_step": {
+  "p50": 212,
+  "p90": 1078,
+  "p99": 2052,
+  "mean": 443,
+  "n": 8150,
+  "lognormal": {
+   "median": 261,
+   "sigma": 1.03
+  }
+ },
+ "peak_context_tokens_no_truncation": {
+  "p50": 10972,
+  "p90": 25758,
+  "p99": 28059,
+  "mean": 14094,
+  "n": 300
+ }
+}

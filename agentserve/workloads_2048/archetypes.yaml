@@ -1,0 +1,57 @@
+# Memory-binding configuration: 8 slots x 2048 tokens, 3 GB cap (server/.env.mem8).
+# Same shapes as workloads/archetypes.yaml, with caps trimmed so worst case fits 2048.
+# Worst case = initial cap + steps cap * (growth cap + max_tokens) + max_tokens.
+
+short-chat:
+  note: unchanged. 600 + 400 = 1000.
+  initial_ctx: {dist: lognormal, median: 27, sigma: 1.2, cap: 600}
+  output: {dist: lognormal, median: 150, sigma: 1.0}
+  max_tokens: 400
+  steps: 1
+  tool_delay: 0
+  growth: 0
+
+long-chat:
+  note: prompt cap 2600 -> 1600. 1600 + 400 = 2000.
+  initial_ctx: {dist: lognormal, median: 1000, sigma: 0.4, cap: 1600}
+  output: {dist: lognormal, median: 150, sigma: 0.8}
+  max_tokens: 400
+  steps: 1
+  tool_delay: 0
+  growth: 0
+
+multi-turn-chat:
+  note: steps cap 6 -> 4, max_tokens 300 -> 200, growth cap 400 -> 150. 600 + 3*(150+200) + 200 = 1850.
+  initial_ctx: {dist: lognormal, median: 27, sigma: 1.2, cap: 600}
+  output: {dist: lognormal, median: 150, sigma: 1.0}
+  max_tokens: 200
+  steps: {dist: lognormal, median: 3, sigma: 0.6, cap: 4}
+  tool_delay: {dist: lognormal, median: 6, sigma: 0.8, cap: 30}
+  growth: {dist: lognormal, median: 18, sigma: 1.2, cap: 150}
+
+tool-agent:
+  note: steps cap 8 -> 5, growth cap 300 -> 150, max_tokens 200 -> 150. 600 + 4*(150+150) + 150 = 1950.
+  initial_ctx: {dist: lognormal, median: 300, sigma: 0.3, cap: 600}
+  output: {dist: lognormal, median: 85, sigma: 0.62}
+  max_tokens: 150
+  steps: {dist: lognormal, median: 4, sigma: 0.4, cap: 5}
+  tool_delay: {dist: pareto, xm: 0.4, alpha: 2.5, cap: 10}
+  growth: {dist: lognormal, median: 119, sigma: 1.0, cap: 150}
+
+coding-agent-small:
+  note: initial 1200 -> 600, steps cap 6 -> 4, growth cap 330 -> 200, max_tokens 150 -> 120. 600 + 3*(200+120) + 120 = 1680.
+  initial_ctx: 600
+  output: {dist: lognormal, median: 85, sigma: 0.62}
+  max_tokens: 120
+  steps: {dist: lognormal, median: 4, sigma: 0.3, cap: 4}
+  tool_delay: {dist: pareto, xm: 1.0, alpha: 2.0, cap: 20}
+  growth: {dist: lognormal, median: 200, sigma: 0.8, cap: 200}
+
+coding-agent-long:
+  note: not usable at 2048. Kept so the long-context mix still loads; do not use that mix with this dir.
+  initial_ctx: 600
+  output: {dist: lognormal, median: 85, sigma: 0.62}
+  max_tokens: 120
+  steps: {dist: lognormal, median: 4, sigma: 0.3, cap: 4}
+  tool_delay: {dist: pareto, xm: 1.0, alpha: 2.0, cap: 20}
+  growth: {dist: lognormal, median: 200, sigma: 0.8, cap: 200}

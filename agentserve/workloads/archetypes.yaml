@@ -1,0 +1,62 @@
+# Fitted from open traces, tokenized with the Llama-3.2-1B tokenizer. See data/fits_*.json.
+#   chat lengths and turns:  allenai/WildChat-1M (400 conversations)
+#   agent steps and growth:  nebius/SWE-agent-trajectories (300 trajectories)
+#   arrivals:                BurstGPT_1.csv (146k requests), used by --arrivals bursty
+# initial_ctx, steps, growth may be a number or a distribution.
+# Distributions: {dist: const, v} | {dist: lognormal, median, sigma, cap} | {dist: pareto, xm, alpha, cap}
+# Server config A (3 GB, 4 slots x 4096) uses the first five. Config B (long context) adds coding-agent-long.
+
+short-chat:
+  note: WildChat first prompt p50 22 tok, reply p50 221 tok. Sigma reduced from 1.4 so the slot bounds it.
+  initial_ctx: {dist: lognormal, median: 27, sigma: 1.2, cap: 600}
+  output: {dist: lognormal, median: 150, sigma: 1.0}
+  max_tokens: 400
+  steps: 1
+  tool_delay: 0
+  growth: 0
+
+long-chat:
+  note: WildChat prompt tail, p90 374 to p99 2928 tok. Long document in, short answer out.
+  initial_ctx: {dist: lognormal, median: 1500, sigma: 0.4, cap: 2600}
+  output: {dist: lognormal, median: 150, sigma: 0.8}
+  max_tokens: 400
+  steps: 1
+  tool_delay: 0
+  growth: 0
+
+multi-turn-chat:
+  kind: chat   # a conversation, not an agent: counts as chat in the stage 1 reward and admission
+  note: WildChat turns p50 2 p90 6; later user turn p50 14 tok. Delay is human think time, scaled down.
+  initial_ctx: {dist: lognormal, median: 27, sigma: 1.2, cap: 600}
+  output: {dist: lognormal, median: 150, sigma: 1.0}
+  max_tokens: 300
+  steps: {dist: lognormal, median: 3, sigma: 0.6, cap: 6}
+  tool_delay: {dist: lognormal, median: 6, sigma: 0.8, cap: 30}
+  growth: {dist: lognormal, median: 18, sigma: 1.2, cap: 400}
+
+tool-agent:
+  note: ReAct-style. Output and observation sizes from SWE-agent per-step fits; few steps; heavy-tailed tool delay.
+  initial_ctx: {dist: lognormal, median: 300, sigma: 0.3, cap: 600}
+  output: {dist: lognormal, median: 85, sigma: 0.62}
+  max_tokens: 200
+  steps: {dist: lognormal, median: 4, sigma: 0.4, cap: 8}
+  tool_delay: {dist: pareto, xm: 0.4, alpha: 2.5, cap: 10}
+  growth: {dist: lognormal, median: 119, sigma: 1.0, cap: 300}
+
+coding-agent-small:
+  note: SWE-agent shape truncated to fit a 4096 slot. Worst case 1200 + 6*(330+150) = 4080.
+  initial_ctx: 1200
+  output: {dist: lognormal, median: 85, sigma: 0.62}
+  max_tokens: 150
+  steps: {dist: lognormal, median: 5, sigma: 0.3, cap: 6}
+  tool_delay: {dist: pareto, xm: 1.0, alpha: 2.0, cap: 20}
+  growth: {dist: lognormal, median: 261, sigma: 0.8, cap: 330}
+
+coding-agent-long:
+  note: Faithful SWE-agent fit. Steps p50 18, initial 2000, growth p50 212 p90 1078, peak ctx p50 11k p90 26k. Config B only.
+  initial_ctx: {dist: lognormal, median: 2000, sigma: 0.1, cap: 2600}
+  output: {dist: lognormal, median: 85, sigma: 0.62}
+  max_tokens: 500
+  steps: {dist: lognormal, median: 19, sigma: 0.78, cap: 40}
+  tool_delay: {dist: pareto, xm: 1.0, alpha: 2.0, cap: 20}
+  growth: {dist: lognormal, median: 261, sigma: 1.03, cap: 2000}

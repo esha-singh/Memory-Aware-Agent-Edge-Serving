@@ -1,0 +1,7 @@
+# Analysis and harness dependencies for any Python >= 3.10.
+# agentserve/requirements.txt pins the exact versions the recorded runs used (Python 3.12).
+aiohttp>=3.10
+pyyaml>=6.0
+numpy>=2.1
+pandas>=2.2
+matplotlib>=3.9

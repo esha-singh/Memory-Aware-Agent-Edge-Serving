@@ -1,0 +1,80 @@
+name: agentserve
+
+# Prometheus scrape config and Grafana provisioning/dashboard are mounted
+# read-only from ./prometheus and ./grafana.
+
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-b11783
+    container_name: llama
+    cgroup_parent: llama.slice
+    command: >
+      -m /models/${MODEL_FILE}
+      --host 0.0.0.0 --port 8080
+      --parallel ${SLOTS} --ctx-size ${CTX} --threads ${THREADS}
+      --metrics --slots
+      --batch-size ${BATCH} --ubatch-size ${UBATCH} --cache-ram ${CACHE_RAM}
+      ${LLAMA_EXTRA_ARGS:-}
+    volumes:
+      - ../models:/models:ro
+    ports:
+      - "127.0.0.1:${LLAMA_PORT}:8080"
+    cpus: ${CPUS}
+    mem_limit: ${MEM_CAP}
+    memswap_limit: ${MEM_CAP}
+    restart: unless-stopped
+
+  cadvisor-raw:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    container_name: cadvisor-raw
+    cgroup_parent: cadvisor-raw.slice
+    privileged: true
+    command:
+      - --housekeeping_interval=1s
+      - --docker_only=false
+      - --raw_cgroup_prefix_whitelist=/user.slice/user-0.slice/
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - ${DOCKER_ROOT}:/var/lib/docker:ro
+    restart: unless-stopped
+
+  # cAdvisor output with container names restored. The sampler and Prometheus read this.
+  cadvisor:
+    image: python:3.12.11-alpine3.22
+    container_name: cadvisor
+    cgroup_parent: cadvisor.slice
+    command: ["python", "-I", "/shim/shim.py"]
+    volumes:
+      - ./cadvisor-names:/shim:ro
+    ports:
+      - "127.0.0.1:${CADVISOR_PORT}:8080"
+    depends_on: [cadvisor-raw]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    cgroup_parent: prometheus.slice
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT}:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: grafana
+    cgroup_parent: grafana.slice
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT}:3000"
+    depends_on: [prometheus]
+    restart: unless-stopped

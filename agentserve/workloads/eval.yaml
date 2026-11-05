@@ -1,0 +1,108 @@
+# Evaluation workloads. Merged on top of archetypes.yaml and mixes.yaml by load_workload().
+# Each mix is built to defeat one kind of fixed policy; together they are the stage 1 grid.
+# Parameters here are pre-registered: fixed before the first stage 1 run and not tuned after.
+#
+# New archetype fields (all optional):
+#   fail_prob     per tool call, probability the tool fails; the task waits retry_delay more
+#                 and tries again, up to max_retries. The scheduler is told the nominal wait only.
+#   retry_delay   distribution of the extra wait per retry
+#   branch_prob   per step, probability the agent discovers more work: remaining steps double,
+#                 capped at max_steps
+#   kind          chat | agent (derived from steps when omitted)
+# New mix fields:
+#   schedule      list of {at: fraction of run, weights?, delay_scale?, rate_mult?}; each field
+#                 stays in force until a later segment changes it
+#   arrivals      poisson | bursty | trace (overrides the CLI)
+#   trace         CSV with a Timestamp column; inter-arrival gaps are replayed at the CLI rate
+#   layout        documentation: the server layout the mix is meant for
+
+archetypes:
+
+  long-horizon-agent:
+    note: >
+      SWE-agent shape run to its tail. Steps p50 50 (p10 32, p90 78), context p50 ~19k, p90 ~28k,
+      branches push some past the 32k slot (outcome overflow). 8x32k layout only.
+    kind: agent
+    initial_ctx: {dist: lognormal, median: 2000, sigma: 0.1, cap: 2600}
+    output: {dist: lognormal, median: 85, sigma: 0.62}
+    max_tokens: 200
+    steps: {dist: lognormal, median: 50, sigma: 0.35, cap: 100}
+    tool_delay: {dist: pareto, xm: 1.0, alpha: 2.0, cap: 20}
+    growth: {dist: lognormal, median: 250, sigma: 0.8, cap: 600}
+    branch_prob: 0.03
+    max_steps: 100
+
+  flaky-tool-agent:
+    note: >
+      coding-agent-small with tools that fail 20 percent of the time. A failed call costs a
+      retry wait (median 8 s, up to 40 s) the scheduler never sees; two retries at most.
+    kind: agent
+    initial_ctx: 1200
+    output: {dist: lognormal, median: 85, sigma: 0.62}
+    max_tokens: 150
+    steps: {dist: lognormal, median: 5, sigma: 0.3, cap: 6}
+    tool_delay: {dist: pareto, xm: 1.0, alpha: 2.0, cap: 20}
+    growth: {dist: lognormal, median: 261, sigma: 0.8, cap: 330}
+    fail_prob: 0.2
+    retry_delay: {dist: lognormal, median: 8, sigma: 0.7, cap: 40}
+    max_retries: 2
+
+  burst-chat:
+    note: >
+      Single-turn chat with BurstGPT request and response lengths (fits_burstgpt.json: request
+      lognormal median 377 sigma 1.44, response median 155 sigma 1.29), capped to a 4k slot.
+    kind: chat
+    initial_ctx: {dist: lognormal, median: 377, sigma: 1.44, cap: 3000}
+    output: {dist: lognormal, median: 155, sigma: 1.29}
+    max_tokens: 600
+    steps: 1
+    tool_delay: 0
+    growth: 0
+
+mixes:
+
+  # 1. Long agents next to chat. Hold blocks chat for minutes; release never finishes an agent.
+  long-horizon:
+    layout: 8x32k
+    weights: {short-chat: 0.30, multi-turn-chat: 0.15, tool-agent: 0.15, long-horizon-agent: 0.40}
+
+  # 2. Tools that fail. Any release rule keyed on the nominal wait is wrong by construction.
+  flaky-tools:
+    layout: 4x4k
+    weights: {short-chat: 0.35, multi-turn-chat: 0.15, tool-agent: 0.15, flaky-tool-agent: 0.35}
+
+  # 3. Real arrival shape. BurstGPT gaps (CV 4.4) replayed at the chosen mean rate.
+  bursty-chat:
+    layout: 4x4k
+    arrivals: trace
+    trace: ../../data/raw/BurstGPT_1.csv
+    weights: {burst-chat: 0.50, short-chat: 0.30, tool-agent: 0.20}
+
+  # 4. Drift. Type weights and tool-delay scale change five times on a schedule the scheduler
+  #    does not see. Each segment sits on a different side of the hold/release crossover.
+  drifting:
+    layout: 4x4k
+    weights: {short-chat: 0.35, long-chat: 0.10, multi-turn-chat: 0.15, tool-agent: 0.25, coding-agent-small: 0.15}
+    schedule:
+      - {at: 0.0, delay_scale: 1.0}
+      - {at: 0.2, weights: {short-chat: 0.10, long-chat: 0.05, multi-turn-chat: 0.10, tool-agent: 0.40, coding-agent-small: 0.35}, delay_scale: 3.0}
+      - {at: 0.4, delay_scale: 6.0}
+      - {at: 0.6, weights: {short-chat: 0.50, long-chat: 0.20, multi-turn-chat: 0.20, tool-agent: 0.07, coding-agent-small: 0.03}, delay_scale: 1.0}
+      - {at: 0.8, weights: {short-chat: 0.10, long-chat: 0.05, multi-turn-chat: 0.10, tool-agent: 0.40, coding-agent-small: 0.35}, delay_scale: 10.0}
+
+  # 5. Overload episodes. Arrivals at 2.5x and 3x the nominal rate for a fifth of the run each.
+  overload:
+    layout: 4x4k
+    weights: {short-chat: 0.35, long-chat: 0.10, multi-turn-chat: 0.15, tool-agent: 0.25, coding-agent-small: 0.15}
+    schedule:
+      - {at: 0.0, rate_mult: 1.0}
+      - {at: 0.3, rate_mult: 2.5}
+      - {at: 0.5, rate_mult: 1.0}
+      - {at: 0.7, rate_mult: 3.0}
+      - {at: 0.9, rate_mult: 1.0}
+
+  # 6. Gaming trap. Releasing every long agent makes them time out, frees slots and maximises
+  #    raw completions. The pre-registered reward must make that the losing move.
+  gaming-trap:
+    layout: 8x32k
+    weights: {long-horizon-agent: 0.60, short-chat: 0.40}

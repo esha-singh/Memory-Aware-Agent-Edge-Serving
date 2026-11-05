@@ -1,0 +1,44 @@
+{
+ "source": "allenai/WildChat-1M, first 400 rows, tokenized with Llama-3.2-1B tokenizer",
+ "turns": {
+  "p50": 2,
+  "p90": 6,
+  "p99": 14,
+  "mean": 2.7,
+  "n": 400,
+  "single_turn_frac": 0.49
+ },
+ "first_user_prompt_tokens": {
+  "p50": 22,
+  "p90": 374,
+  "p99": 2928,
+  "mean": 183.0,
+  "n": 400,
+  "lognormal": {
+   "median": 27,
+   "sigma": 1.95
+  }
+ },
+ "assistant_reply_tokens": {
+  "p50": 221,
+  "p90": 718,
+  "p99": 1265,
+  "mean": 307.7,
+  "n": 400,
+  "lognormal": {
+   "median": 151,
+   "sigma": 1.43
+  }
+ },
+ "later_user_turn_tokens": {
+  "p50": 14,
+  "p90": 161,
+  "p99": 1011,
+  "mean": 73.4,
+  "n": 672,
+  "lognormal": {
+   "median": 18,
+   "sigma": 1.43
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "source": "BurstGPT_1.csv (v2.0), Conversation log rows",
+ "rows": 145707,
+ "span_hours": 1463.9,
+ "requests_per_min": {
+  "p50": 2.0,
+  "p90": 5.0,
+  "p99": 9.0,
+  "mean": 2.7,
+  "max": 26,
+  "cv": 0.71
+ },
+ "inter_arrival_s": {
+  "p50": 15.0,
+  "p90": 67.0,
+  "p99": 314.0,
+  "mean": 36.2,
+  "cv": 4.43,
+  "poisson_cv": 1.0
+ },
+ "request_tokens": {
+  "p50": 548.0,
+  "p90": 1731.4,
+  "p99": 3047.0,
+  "mean": 760.8,
+  "lognormal": {
+   "median": 377,
+   "sigma": 1.44
+  }
+ },
+ "response_tokens": {
+  "p50": 232.0,
+  "p90": 545.0,
+  "p99": 953.0,
+  "mean": 265.0,
+  "lognormal": {
+   "median": 155,
+   "sigma": 1.29
+  }
+ }
+}
