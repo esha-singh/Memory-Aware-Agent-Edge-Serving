@@ -188,3 +188,9 @@ The WildChat and SWE-agent fits count tokens through a running llama-server. The
 ## License
 
 The code, configurations and recorded runs are released under the [MIT License](LICENSE). The source datasets and the Llama 3.2 model are not included and keep their own licences.
+
+## Caution: running the server stack
+
+The Docker setups in `server/` (both `docker-compose.yml` and `generic/docker-compose.yml`) open the model server, cAdvisor, Prometheus and Grafana on `127.0.0.1` only, so they can be reached from the machine they run on and from nowhere else. Grafana runs without a login and gives every visitor admin rights, which is convenient on your own machine but unsafe on a network. Keep the `127.0.0.1` bindings. To watch a run on a remote machine, forward the ports over SSH (for example `ssh -L 3000:127.0.0.1:3000 <host>`) rather than opening them, and enable a Grafana login before exposing it in any other way.
+
+Earlier versions of `server/generic/docker-compose.yml` opened these ports on every network interface. If you used that file on a machine reachable from other computers, update to the current version.
