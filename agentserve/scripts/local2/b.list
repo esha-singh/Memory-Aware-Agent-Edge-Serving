@@ -1,0 +1,9 @@
+# Phase 2, 2026-12-10, added after the main results: two parallel streams per host after results/gate_parallel2.pass; flags as phase2_extra.list, stream b
+phase2_long drifting pertype_taskcredit --mode pertype --lane-share 1 --credit task --duration 7200
+phase2_long drifting linucb --mode bandit --bandit linucb --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --bandit-c 1 --duration 7200 --seed 3
+phase2_pertype overload pertype_taskcredit --mode pertype --lane-share 1 --credit task
+phase2_pertype bursty-chat pertype_taskcredit --mode pertype --lane-share 1 --credit task
+phase2_pertype long-horizon pertype_taskcredit --mode pertype --lane-share 1 --credit task
+phase2_pertype gaming-trap pertype_taskcredit --mode pertype --lane-share 1 --credit task
+# moved from the remote host after its two-stream check failed (2026-12-10)
+phase2_long drifting t1_l1_a2 --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --duration 7200 --seed 3

@@ -1,0 +1,37 @@
+# Phase 2, 2026-12-01: the Phase 1 report's per-type controller and the proposal's adaptive cap
+phase2_pertype flaky-tools pertype --mode pertype --lane-share 1
+phase2_pertype flaky-tools adaptcap --mode adaptcap
+phase2_pertype drifting pertype --mode pertype --lane-share 1
+phase2_pertype drifting adaptcap --mode adaptcap
+phase2_pertype overload pertype --mode pertype --lane-share 1
+phase2_pertype overload adaptcap --mode adaptcap
+phase2_pertype bursty-chat pertype --mode pertype --lane-share 1
+phase2_pertype bursty-chat adaptcap --mode adaptcap
+phase2_pertype long-horizon pertype --mode pertype --lane-share 1
+phase2_pertype long-horizon adaptcap --mode adaptcap
+phase2_pertype gaming-trap pertype --mode pertype --lane-share 1
+phase2_pertype gaming-trap adaptcap --mode adaptcap
+phase2_pertype flaky-tools pertype --mode pertype --lane-share 1 --seed 2
+phase2_pertype flaky-tools adaptcap --mode adaptcap --seed 2
+phase2_pertype drifting pertype --mode pertype --lane-share 1 --seed 2
+phase2_pertype drifting adaptcap --mode adaptcap --seed 2
+phase2_pertype overload pertype --mode pertype --lane-share 1 --seed 2
+phase2_pertype overload adaptcap --mode adaptcap --seed 2
+phase2_pertype bursty-chat pertype --mode pertype --lane-share 1 --seed 2
+phase2_pertype bursty-chat adaptcap --mode adaptcap --seed 2
+phase2_pertype long-horizon pertype --mode pertype --lane-share 1 --seed 2
+phase2_pertype long-horizon adaptcap --mode adaptcap --seed 2
+phase2_pertype gaming-trap pertype --mode pertype --lane-share 1 --seed 2
+phase2_pertype gaming-trap adaptcap --mode adaptcap --seed 2
+phase2_pertype flaky-tools pertype --mode pertype --lane-share 1 --seed 3
+phase2_pertype flaky-tools adaptcap --mode adaptcap --seed 3
+phase2_pertype drifting pertype --mode pertype --lane-share 1 --seed 3
+phase2_pertype drifting adaptcap --mode adaptcap --seed 3
+phase2_pertype overload pertype --mode pertype --lane-share 1 --seed 3
+phase2_pertype overload adaptcap --mode adaptcap --seed 3
+phase2_pertype bursty-chat pertype --mode pertype --lane-share 1 --seed 3
+phase2_pertype bursty-chat adaptcap --mode adaptcap --seed 3
+phase2_pertype long-horizon pertype --mode pertype --lane-share 1 --seed 3
+phase2_pertype long-horizon adaptcap --mode adaptcap --seed 3
+phase2_pertype gaming-trap pertype --mode pertype --lane-share 1 --seed 3
+phase2_pertype gaming-trap adaptcap --mode adaptcap --seed 3

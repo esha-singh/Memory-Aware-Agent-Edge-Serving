@@ -1,0 +1,8 @@
+# Phase 2, 2026-12-10: run 3 on the remote host -- the 2 h drifting comparison at seeds 2 and 3.
+# Flags are exactly those of the seed-1 lines of phase2_long.list. One run at a time, in this order.
+phase2_long drifting bandit_taskcredit --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --duration 7200 --seed 2
+phase2_long drifting release --mode threshold --threshold 0 --lane-share 0 --duration 7200 --seed 2
+# moved to the main host (scripts/local2): phase2_long drifting t1_l1_a2 --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --duration 7200 --seed 2
+phase2_long drifting bandit_taskcredit --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --duration 7200 --seed 3
+phase2_long drifting release --mode threshold --threshold 0 --lane-share 0 --duration 7200 --seed 3
+# moved to the main host (scripts/local2): phase2_long drifting t1_l1_a2 --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --duration 7200 --seed 3

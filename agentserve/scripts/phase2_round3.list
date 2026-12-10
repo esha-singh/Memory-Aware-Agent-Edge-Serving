@@ -1,0 +1,16 @@
+# Round 3 (2026-11-17 22:30): the deadline gate fixed to see the whole queue (observe_queue); before,
+# it was updated from the runnable requests only and fell to 0 whenever no slot was free.
+# 23:00: flaky-tools gfx_x1 scored -4967 (short chats starved behind admitted agents' ready steps);
+# the remaining cells use the chat guard (--chat-guard-s 10). flaky gfx_x2 and the unguarded bandit cells dropped.
+# set mix tag args
+phase2_r3 drifting    gfx_x1     --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1
+phase2_r3 flaky-tools gfx_x1     --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1
+phase2_r3 drifting    gfx_x2     --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2
+phase2_r3 flaky-tools gfx_x2_cg10      --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --chat-guard-s 10
+phase2_r3 drifting    gfx_x2_cg10      --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --chat-guard-s 10
+phase2_r3 flaky-tools gfx_x1_cg10      --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_r3 drifting    gfx_x1_cg10      --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_r3 drifting    ducb_tau_gfx_x2_cg10   --mode bandit --bandit ducb --arms 0/1/2,1/1/2,3/1/2,10/1/2 --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --chat-guard-s 10
+phase2_r3 flaky-tools ducb_tau_gfx_x2_cg10   --mode bandit --bandit ducb --arms 0/1/2,1/1/2,3/1/2,10/1/2 --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --chat-guard-s 10
+phase2_r3 drifting    ducb_dlshape_gfx_x2_cg10  --mode bandit --bandit ducb --arms 0/0/none,1/1/2,3/1/2 --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --admit-ramp-s 15 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --chat-guard-s 10 --shape-deadline 5
+phase2_r3 flaky-tools ducb_dlshape_gfx_x2_cg10  --mode bandit --bandit ducb --arms 0/0/none,1/1/2,3/1/2 --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --admit-ramp-s 15 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --chat-guard-s 10 --shape-deadline 5

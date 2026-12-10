@@ -1,0 +1,14 @@
+# set mix tag args   (re-read before every cell; append lines while it runs)
+phase2_r2 drifting    t1l1a2_dgate           --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate
+phase2_r2 flaky-tools t1l1a2_dgate           --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate
+phase2_r2 drifting    t1l1a2_dgate16x2       --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2
+phase2_r2 flaky-tools t1l1a2_dgate16x2       --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2
+phase2_r2 drifting    t1l1a2_dgate3          --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --deadline-step-s 8 --deadline-slow-fall
+# phase2_r2 flaky-tools t1l1a2_dgate3          --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --deadline-step-s 8 --deadline-slow-fall   (dropped 11-17 20:05: gate v3 scored -5728 on drifting)
+phase2_r2 drifting    ducb_ramp_dgate16x2_shape  --mode bandit --bandit ducb --arms 0/0/none,1/1/2,3/1/2 --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --admit-ramp-s 15 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --shape
+phase2_r2 flaky-tools ducb_ramp_dgate16x2_shape  --mode bandit --bandit ducb --arms 0/0/none,1/1/2,3/1/2 --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --admit-ramp-s 15 --deadline-gate --deadline-max 16 --deadline-s-scale 2 --shape
+phase2_r2 drifting    t1l1a2_dgate16x2_rep2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2
+phase2_r2 bursty-chat  t1l1a2_dgate16x2         --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2
+phase2_r2 overload     t1l1a2_dgate16x2         --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2
+phase2_r2 long-horizon t1l1a2_dgate16x2         --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2
+phase2_r2 gaming-trap  t1l1a2_dgate16x2         --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 2

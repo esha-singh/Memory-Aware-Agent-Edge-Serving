@@ -1,0 +1,14 @@
+# 2026-12-06: the real-world workday workload (workloads/realworld.yaml), 2 h = one real BurstGPT day
+# compressed 12x, peak hour 20/min, 5% tool failures. Two methods at seed 1: release (best fixed
+# setting) and the contextual bandit (LinUCB, per-task credit, the five arms of the per-task bandit).
+phase2_realworld workday release --mode threshold --threshold 0 --lane-share 0 --duration 7200
+phase2_realworld workday linucb  --mode bandit --bandit linucb --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --bandit-c 1 --duration 7200
+# 2026-12-08: minimum set for the report. The fixed limit τ3 λ1 a2 (the bandit's most-chosen arm)
+# at seed 1, then release, the contextual bandit and τ3 λ1 a2 at seeds 2 and 3 (real days 30 and 48).
+phase2_realworld workday t3_l1_a2 --mode threshold --threshold 3 --lane-share 1 --admit-limit 2 --duration 7200
+phase2_realworld workday release --mode threshold --threshold 0 --lane-share 0 --duration 7200 --seed 2
+phase2_realworld workday linucb  --mode bandit --bandit linucb --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --bandit-c 1 --duration 7200 --seed 2
+phase2_realworld workday t3_l1_a2 --mode threshold --threshold 3 --lane-share 1 --admit-limit 2 --duration 7200 --seed 2
+phase2_realworld workday release --mode threshold --threshold 0 --lane-share 0 --duration 7200 --seed 3
+phase2_realworld workday linucb  --mode bandit --bandit linucb --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --bandit-c 1 --duration 7200 --seed 3
+phase2_realworld workday t3_l1_a2 --mode threshold --threshold 3 --lane-share 1 --admit-limit 2 --duration 7200 --seed 3

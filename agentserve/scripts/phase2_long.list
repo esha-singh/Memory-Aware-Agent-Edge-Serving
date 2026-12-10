@@ -1,0 +1,21 @@
+# Phase 2, 2026-12-01: per-task credit, tested where the horizon exceeds the timeout (drifting, 2 h of arrivals)
+phase2_long drifting bandit_taskcredit --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --duration 7200
+phase2_long drifting release --mode threshold --threshold 0 --lane-share 0 --duration 7200
+phase2_long drifting t1_l1_a2 --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --duration 7200
+phase2_long drifting bandit_epoch --mode bandit --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --duration 7200
+# 2026-12-06: the chosen gate and the per-task bandit plus the gate on the same 2 h drifting run
+phase2_long drifting gate --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --duration 7200
+phase2_long drifting bandit_taskcredit_gate --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --duration 7200
+# 2026-12-06: the per-task bandit, alone and with the gate, on the six 10-minute workloads (seed 1)
+phase2_taskcredit flaky-tools  bandit_taskcredit       --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95
+phase2_taskcredit flaky-tools  bandit_taskcredit_gate  --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_taskcredit drifting     bandit_taskcredit       --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95
+phase2_taskcredit drifting     bandit_taskcredit_gate  --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_taskcredit overload     bandit_taskcredit       --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95
+phase2_taskcredit overload     bandit_taskcredit_gate  --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_taskcredit bursty-chat  bandit_taskcredit       --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95
+phase2_taskcredit bursty-chat  bandit_taskcredit_gate  --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_taskcredit long-horizon bandit_taskcredit       --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95
+phase2_taskcredit long-horizon bandit_taskcredit_gate  --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_taskcredit gaming-trap  bandit_taskcredit       --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95
+phase2_taskcredit gaming-trap  bandit_taskcredit_gate  --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10

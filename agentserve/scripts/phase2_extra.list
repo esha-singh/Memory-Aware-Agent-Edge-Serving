@@ -1,0 +1,28 @@
+# Phase 2, 2026-12-10, added after the main results (each run's parameters fixed before it ran):
+# run 5: the Phase 1 per-type controller with per-task credit, otherwise as phase2_pertype flaky-tools pertype
+phase2_pertype flaky-tools pertype_taskcredit --mode pertype --lane-share 1 --credit task
+# run 1: LinUCB on 2 h drifting, flags as the workday LinUCB runs; baselines in phase2_long
+phase2_long drifting linucb --mode bandit --bandit linucb --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --bandit-c 1 --duration 7200
+# run 5 at seeds 2 and 3, with the original per-type run alongside (flags as phase2_pertype.list)
+phase2_pertype flaky-tools pertype --mode pertype --lane-share 1 --seed 2
+phase2_pertype flaky-tools pertype_taskcredit --mode pertype --lane-share 1 --credit task --seed 2
+phase2_pertype flaky-tools pertype --mode pertype --lane-share 1 --seed 3
+# moved to parallel stream b (scripts/local4/b.list): phase2_pertype flaky-tools pertype_taskcredit --mode pertype --lane-share 1 --credit task --seed 3
+# Divide-and-Learn-style per-type controller, per-task credit, on the other five workloads (seed 1)
+# and on the 2 h drifting run (flags as the flaky-tools pertype_taskcredit run)
+# moved to parallel stream b (scripts/local4/b.list): phase2_pertype drifting pertype_taskcredit --mode pertype --lane-share 1 --credit task
+# moved to parallel stream c (scripts/local4/c.list): phase2_pertype overload pertype_taskcredit --mode pertype --lane-share 1 --credit task
+# moved to parallel stream c (scripts/local4/c.list): phase2_pertype bursty-chat pertype_taskcredit --mode pertype --lane-share 1 --credit task
+# moved to parallel stream d (scripts/local4/d.list): phase2_pertype long-horizon pertype_taskcredit --mode pertype --lane-share 1 --credit task
+# moved to parallel stream d (scripts/local4/d.list): phase2_pertype gaming-trap pertype_taskcredit --mode pertype --lane-share 1 --credit task
+# moved to parallel stream b (scripts/local4/b.list): phase2_long drifting pertype_taskcredit --mode pertype --lane-share 1 --credit task --duration 7200
+# run 3: the 2 h drifting comparison at seeds 2 and 3, flags as the seed-1 lines of phase2_long.list -- run on the remote host, see handover/AGENTS.md
+# moved to the remote host (handover/AGENTS.md): phase2_long drifting bandit_taskcredit --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --duration 7200 --seed 2
+# moved to the remote host (handover/AGENTS.md): phase2_long drifting release --mode threshold --threshold 0 --lane-share 0 --duration 7200 --seed 2
+# moved to the remote host (handover/AGENTS.md): phase2_long drifting t1_l1_a2 --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --duration 7200 --seed 2
+# moved to the remote host (handover/AGENTS.md): phase2_long drifting bandit_taskcredit --mode bandit --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --duration 7200 --seed 3
+# moved to the remote host (handover/AGENTS.md): phase2_long drifting release --mode threshold --threshold 0 --lane-share 0 --duration 7200 --seed 3
+# moved to the remote host (handover/AGENTS.md): phase2_long drifting t1_l1_a2 --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --duration 7200 --seed 3
+# LinUCB on 2 h drifting at seeds 2 and 3 (flags as run 1)
+# moved to parallel stream c (scripts/local4/c.list): phase2_long drifting linucb --mode bandit --bandit linucb --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --bandit-c 1 --duration 7200 --seed 2
+# moved to parallel stream d (scripts/local4/d.list): phase2_long drifting linucb --mode bandit --bandit linucb --credit task --decide-every 4 --admit-ramp-s 15 --bandit-gamma 0.95 --bandit-c 1 --duration 7200 --seed 3

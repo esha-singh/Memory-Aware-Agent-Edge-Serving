@@ -1,0 +1,11 @@
+# Round 4 (2026-11-18 01:05): the gate is fixed at its round-3 winner, gfx_x1_cg10 = tau1 lambda1 a2 +
+# deadline gate (max 16, s scale 1, step 15 s, window 300 s) + chat guard 10 s. Seed 1 first.
+# set mix tag args
+phase2_r3 drifting     ducb_tau_gate      --mode bandit --bandit ducb --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --arms 0/1/2,1/1/2,3/1/2,10/1/2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_r3 flaky-tools  ducb_tau_gate      --mode bandit --bandit ducb --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --arms 0/1/2,1/1/2,3/1/2,10/1/2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_r3 overload     gate               --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_r3 bursty-chat  gate               --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_r3 long-horizon gate               --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_r3 gaming-trap  gate               --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10
+phase2_r3 drifting     ducb_dlshape_gate  --mode bandit --bandit ducb --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --arms 0/0/none,1/1/2,3/1/2 --admit-ramp-s 15 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --shape-deadline 5
+phase2_r3 flaky-tools  ducb_dlshape_gate  --mode bandit --bandit ducb --bandit-gamma 0.97 --bandit-c 0.5 --bandit-robust 3 --decide-every 2 --arms 0/0/none,1/1/2,3/1/2 --admit-ramp-s 15 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --shape-deadline 5

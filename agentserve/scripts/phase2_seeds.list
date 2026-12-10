@@ -1,0 +1,44 @@
+# Seeds 2 and 3 (2026-11-18): the chosen gate on all six workloads, and the baseline settings it is
+# compared with that have no seed 2/3 cell yet: release (best fixed on drifting, overload, 8x32k), tau1
+# lambda1 a2 (best single; best fixed on bursty-chat) and tau3 lambda1 a2 (best fixed on flaky-tools).
+# Bursty-chat and drifting release / bursty tau1 lambda1 a2 already exist for seeds 2-3 in results/stage1_4x4k.
+# set mix tag args
+phase2_seeds  flaky-tools  gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 2
+baseline_s23  flaky-tools  threshold_t3_l1_a2  --mode threshold --threshold 3 --lane-share 1 --admit-limit 2 --seed 2
+baseline_s23  flaky-tools  threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 2
+baseline_s23  flaky-tools  threshold_t0_l0     --mode threshold --threshold 0 --lane-share 0 --seed 2
+phase2_seeds  drifting     gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 2
+baseline_s23  drifting     threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 2
+phase2_seeds  long-horizon gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 2
+baseline_s23  long-horizon threshold_t0_l0     --mode threshold --threshold 0 --lane-share 0 --seed 2
+phase2_seeds  gaming-trap  gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 2
+baseline_s23  gaming-trap  threshold_t0_l0     --mode threshold --threshold 0 --lane-share 0 --seed 2
+phase2_seeds  overload     gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 2
+baseline_s23  overload     threshold_t0_l0     --mode threshold --threshold 0 --lane-share 0 --seed 2
+baseline_s23  overload     threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 2
+phase2_seeds  bursty-chat  gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 2
+phase2_seeds  flaky-tools  gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 3
+baseline_s23  flaky-tools  threshold_t3_l1_a2  --mode threshold --threshold 3 --lane-share 1 --admit-limit 2 --seed 3
+baseline_s23  flaky-tools  threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 3
+baseline_s23  flaky-tools  threshold_t0_l0     --mode threshold --threshold 0 --lane-share 0 --seed 3
+phase2_seeds  drifting     gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 3
+baseline_s23  drifting     threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 3
+phase2_seeds  long-horizon gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 3
+baseline_s23  long-horizon threshold_t0_l0     --mode threshold --threshold 0 --lane-share 0 --seed 3
+phase2_seeds  gaming-trap  gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 3
+baseline_s23  gaming-trap  threshold_t0_l0     --mode threshold --threshold 0 --lane-share 0 --seed 3
+phase2_seeds  overload     gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 3
+baseline_s23  overload     threshold_t0_l0     --mode threshold --threshold 0 --lane-share 0 --seed 3
+baseline_s23  overload     threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 3
+phase2_seeds  bursty-chat  gate                --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --deadline-gate --deadline-max 16 --deadline-s-scale 1 --chat-guard-s 10 --seed 3
+baseline_s23  long-horizon threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 2
+baseline_s23  gaming-trap  threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 2
+baseline_s23  long-horizon threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 3
+baseline_s23  gaming-trap  threshold_t1_l1_a2  --mode threshold --threshold 1 --lane-share 1 --admit-limit 2 --seed 3
+# Agentix-style related-work baseline (Luo et al., NSDI 2026), seed 1: PLAS queues 5/20/60 s, beta 3, tau 1, no admission limit
+phase2_agentix flaky-tools  agentix_t1_b3   --mode agentix --threshold 1 --agentix-beta 3
+phase2_agentix drifting     agentix_t1_b3   --mode agentix --threshold 1 --agentix-beta 3
+phase2_agentix overload     agentix_t1_b3   --mode agentix --threshold 1 --agentix-beta 3
+phase2_agentix bursty-chat  agentix_t1_b3   --mode agentix --threshold 1 --agentix-beta 3
+phase2_agentix long-horizon agentix_t1_b3   --mode agentix --threshold 1 --agentix-beta 3
+phase2_agentix gaming-trap  agentix_t1_b3   --mode agentix --threshold 1 --agentix-beta 3
