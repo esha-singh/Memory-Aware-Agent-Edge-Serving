@@ -16,6 +16,7 @@ data/raw/
 report/*.tex
 report/figures/
 report/figures_v2/
+report/figures_phase2/
 
 # LaTeX build files
 *.aux

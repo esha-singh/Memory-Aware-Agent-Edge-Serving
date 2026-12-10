@@ -39,7 +39,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 # ----------------------------------------------------------------------------- style
 INK, INK2, INK3 = "#000000", "#000000", "#000000"   # all text black, as in the paper body
 GRID, AXIS, SURF = "#e6e5e1", "#b8b7b2", "#ffffff"
-HOLD, REL, THIRD, OFF = "#2a78d6", "#eb6834", "#1baf7a", "#a8a7a1"
+HOLD, REL, THIRD, OFF = "#2a78d6", "#eb6834", "#1baf7a", "#a9cbf2"   # OFF: hold with cache off, a faded hold
 BLUE_RAMP = ["#f4f8fd", "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
 
 from matplotlib import font_manager as _fm
@@ -206,7 +206,7 @@ def fig_mechanism():
             ("tool", 2.0), ("prefill", 0.25), ("decode", 1.4)]
     rel = [("prefill", 1.0), ("decode", 1.4), ("tool", 2.4), ("queue", 0.85), ("re-prefill", 1.3), ("decode", 1.4),
            ("tool", 2.0), ("queue", 0.85), ("re-prefill", 1.6), ("decode", 1.4)]
-    col = {"prefill": "#86b6ef", "re-prefill": REL, "decode": HOLD, "tool": "#efeeea", "queue": "#f8c9b4"}
+    col = {"prefill": "#86b6ef", "re-prefill": REL, "decode": HOLD, "tool": "#fdf0c4", "queue": "#f8c9b4"}
     txt = {"prefill": INK, "re-prefill": "#ffffff", "decode": "#ffffff", "tool": INK2, "queue": INK}
     name = {"tool": "tool wait", "queue": "queue"}
     for ax, segs, title, slot_note in (
@@ -225,7 +225,7 @@ def fig_mechanism():
         for kind, w in segs:
             occupied = (ax is axes[0]) or kind not in ("tool", "queue")
             if occupied:
-                ax.add_patch(Rectangle((x, 1.18), w, 0.16, color=INK2 if kind != "tool" else "#c9c8c3", lw=0))
+                ax.add_patch(Rectangle((x, 1.18), w, 0.16, color=INK2 if kind != "tool" else "#f0d78a", lw=0))
             x += w
         ax.text(-0.15, 1.26, "slot", ha="right", va="center", fontsize=7.2, color=INK2)
         ax.text(-0.15, 0.5, "agent", ha="right", va="center", fontsize=7.2, color=INK2)
@@ -282,14 +282,14 @@ def fig_concurrency():
                             label=mode)
             axes[1][j].plot(ks, [c["queue_p99"] for c in cs], color=color, marker="o", ms=4.5, mec="white", mew=0.8)
             print(f"  {rate} {mode:7s}", [(c['meta']['K'], c['done'], round(c['queue_p99'])) for c in cs])
-        axes[0][j].set_title(f"{rate} arrivals/min", fontweight="normal", color=INK2)
+        axes[0][j].set_title(f"({'abc'[j]}) {rate} arrivals per minute")
         axes[1][j].set_xlabel("concurrency cap K (4 slots)")
         axes[1][j].set_xticks([1, 2, 3, 4])
         axes[0][j].set_ylim(0, 125)
         axes[1][j].set_ylim(0, None)
     axes[0][0].set_ylabel("completed tasks")
     axes[1][0].set_ylabel("p99 queue wait (s)")
-    axes[0][0].legend(loc="lower right", ncol=1)
+    fig.legend(*axes[0][0].get_legend_handles_labels(), loc="lower left", bbox_to_anchor=(0.07, 0.985), ncol=2)
     for mode, root in (("hold", "sweep3"), ("release", "sweep4")):
         for k in (1, 4):
             ev = [json.loads(l) for l in open(R / root / f"K{k}_r30_dev_{mode}_s1" / "events.jsonl")]
