@@ -1,0 +1,32 @@
+{
+ "_note": "Backlog potential of Phase 2 reward shaping, fitted by scripts/fit_value.py on the seed [1] Baseline 2 grid at the frozen score speeds; V(s) = w . features(s), the score still to come from backlog state s.",
+ "features": [
+  "wait_agent",
+  "wait_chat",
+  "run_agent",
+  "run_chat",
+  "wait_age"
+ ],
+ "4x4k": {
+  "weights": [
+   -56.461,
+   -61.163,
+   1.355,
+   -124.768,
+   24.52
+  ],
+  "r2": 0.207,
+  "cells": 60
+ },
+ "8x32k": {
+  "weights": [
+   -25.586,
+   -35.209,
+   -17.315,
+   -24.804,
+   18.478
+  ],
+  "r2": 0.265,
+  "cells": 30
+ }
+}

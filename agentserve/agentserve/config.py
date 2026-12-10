@@ -72,7 +72,7 @@ class Mix:
     shift_at: float | None = None
     shift_to: dict | None = None
     schedule: list[Segment] = field(default_factory=list)
-    arrivals: str | None = None      # None (CLI decides), "poisson", "bursty" or "trace"
+    arrivals: str | None = None      # None (CLI decides), "poisson", "bursty", "trace" or "day"
     trace: str | None = None         # path of an arrival trace CSV for arrivals: trace
     layout: str = ""                 # documentation only: which server layout the mix is meant for
     note: str = ""

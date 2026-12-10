@@ -6,7 +6,7 @@ name: agentserve
 services:
   llama:
     image: ghcr.io/ggml-org/llama.cpp:server-b11783
-    container_name: llama
+    container_name: ${LLAMA_CONTAINER:-llama}
     cgroup_parent: llama.slice
     command: >
       -m /models/${MODEL_FILE}

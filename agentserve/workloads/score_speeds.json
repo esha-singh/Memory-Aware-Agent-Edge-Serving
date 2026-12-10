@@ -1,0 +1,15 @@
+{
+ "_note": "Frozen layout speeds for the evaluation score (analysis/rescore.py's slowdown denominator), fixed 2026-11-12 before the first Phase 2 run. Phase 2 cells and the baseline cells they are compared with are scored with these constants, never with speeds recomputed over a growing set. 4x4k: the 60 seed 1 grid cells (reproduces the submitted report's 4x4k numbers). 8x32k: the 30 seed 1 grid cells (the submitted report used the 15 finished at the time).",
+ "4x4k": {
+  "prefill_tps": 697.835,
+  "decode_tps": 21.2222,
+  "cells": 60,
+  "source": "results/stage1_4x4k, seed 1"
+ },
+ "8x32k": {
+  "prefill_tps": 590.095,
+  "decode_tps": 7.7194,
+  "cells": 30,
+  "source": "results/stage1_8x32k, seed 1"
+ }
+}

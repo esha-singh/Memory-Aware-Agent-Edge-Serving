@@ -40,6 +40,24 @@ def load_trace_gaps(path: str) -> np.ndarray:
     return gaps
 
 
+_DAY_CACHE: dict[str, np.ndarray] = {}
+DAY_MIN_PEAK = 150        # a trace day is eligible if its busiest hour has at least this many requests
+
+
+def load_trace_times(path: str) -> np.ndarray:
+    """Sorted request timestamps (s) of a trace. BurstGPT CSV: Timestamp column, Conversation log rows."""
+    if path in _DAY_CACHE:
+        return _DAY_CACHE[path]
+    import pandas as pd
+    df = pd.read_csv(path, usecols=lambda c: c.strip() in ("Timestamp", "Log Type"))
+    df.columns = [c.strip() for c in df.columns]
+    if "Log Type" in df:
+        df = df[df["Log Type"].astype(str).str.contains("Conversation", na=False)]
+    ts = np.sort(df["Timestamp"].to_numpy(float))
+    _DAY_CACHE[path] = ts
+    return ts
+
+
 class PromptMaker:
     """Builds prompts with a target token count, calibrated once against the backend."""
 
@@ -69,6 +87,7 @@ class Runner:
         self.rate = rate_per_min / 60.0
         self.duration = duration_s
         self.rng = np.random.default_rng(seed)
+        self.seed = seed
         self.log = log
         self.prompts = prompts
         self.timeout = task_timeout_s
@@ -78,13 +97,15 @@ class Runner:
         # arrival process: poisson | bursty (two-state) | trace (replayed inter-arrival gaps)
         self.arrivals = self.mix.arrivals or arrivals
         self.trace = trace or self.mix.trace
-        if self.arrivals == "trace" and not self.trace:
-            raise ValueError("arrivals=trace needs --trace or a `trace:` path in the mix")
+        if self.arrivals in ("trace", "day") and not self.trace:
+            raise ValueError("arrivals=trace or day needs --trace or a `trace:` path in the mix")
         self.burst_factor, self.burst_frac, self.burst_mean = burst_factor, burst_frac, burst_mean_s
         self._in_burst = False
         self._state_until = 0.0
         self._t_start = None
         self.trace_cv = None
+        self.trace_day = None            # arrivals: day, the trace day replayed
+        self.trace_day_hourly = None
 
     # ---------------------------------------------------------------- arrivals
     def _next_gap(self, now: float) -> float:
@@ -124,6 +145,40 @@ class Runner:
             t += gap / self.mix.rate_mult_at(t / self.duration)
         return offsets
 
+    def _day_offsets(self) -> list[float]:
+        """One real day of the trace, compressed into `duration` seconds (arrivals: day).
+        The seed picks the day among those whose busiest hour has DAY_MIN_PEAK requests or more
+        (seed s takes the s-th in one fixed shuffled order, so seeds replay different days).
+        Each hour keeps a uniform random subset of its real requests, sized so that the busiest hour
+        arrives at `rate` per minute and every other hour in proportion to its real count; arrival
+        times within an hour are the real ones, compressed. So the day's shape and the burstiness
+        within each hour are the trace's, and the peak load is set by --rate."""
+        ts = load_trace_times(self.trace)
+        day = (ts // 86400).astype(int)
+        hour = ((ts % 86400) // 3600).astype(int)
+        days = np.unique(day)
+        counts = {d: np.bincount(hour[day == d], minlength=24) for d in days}
+        eligible = [d for d in days if counts[d].max() >= DAY_MIN_PEAK and counts[d].min() > 0]
+        if not eligible:
+            raise ValueError(f"trace {self.trace} has no day with a peak hour of {DAY_MIN_PEAK}+ requests")
+        # distinct days per seed: the eligible days in one fixed shuffled order, seed s takes the s-th
+        order = np.random.default_rng(0).permutation(len(eligible))
+        d = int(eligible[order[(self.seed - 1) % len(eligible)]])
+        c = counts[d]
+        comp = 86400.0 / self.duration                  # compression factor
+        per_hour = self.rate * (3600.0 / comp)          # arrivals in the busiest compressed hour (rate is per s)
+        offsets = []
+        for h in range(24):
+            real = ts[(day == d) & (hour == h)]
+            n = int(round(per_hour * c[h] / c.max()))
+            n = min(n, len(real))
+            if n:
+                pick = np.sort(self.rng.choice(len(real), size=n, replace=False))
+                offsets.extend(((real[pick] - d * 86400.0) / comp).tolist())
+        self.trace_day = d
+        self.trace_day_hourly = c.tolist()
+        return sorted(o for o in offsets if o < self.duration)
+
     def schedule(self) -> list[tuple[float, str, int]]:
         """(offset_s, archetype, task_seed) for the whole run, drawn once from the seed."""
         def draw(t):
@@ -133,6 +188,8 @@ class Runner:
             return (t, arch, int(self.rng.integers(0, 2**31 - 1)))
         if self.arrivals == "trace":
             return [draw(t) for t in self._trace_offsets()]
+        if self.arrivals == "day":
+            return [draw(t) for t in self._day_offsets()]
         # Poisson and bursty: archetype, task seed, then the gap, in this order. This is the original
         # draw order, so a calibration seed reproduces the same schedule under the current code.
         out, t = [], 0.0
@@ -150,6 +207,7 @@ class Runner:
     async def run(self):
         plan = self.schedule()
         self.log.write(ev="schedule", n_tasks=len(plan), arrivals=self.arrivals, trace=self.trace, trace_cv=self.trace_cv,
+                       trace_day=self.trace_day, trace_day_hourly=self.trace_day_hourly,
                        scheduled_mix=self.mix.is_scheduled)
         self._t_start = t_start = time.time()
         for i, (offset, arch_name, task_seed) in enumerate(plan, 1):

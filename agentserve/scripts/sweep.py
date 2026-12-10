@@ -34,11 +34,18 @@ def restart_server(env_file=None):
     envs = ["--env-file", str(server / ".env")]
     if env_file:
         envs += ["--env-file", str(server / env_file)]
-    subprocess.run(["docker", "compose", "-f", str(compose), *envs, "up", "-d", "--force-recreate", "llama"],
-                   check=True, capture_output=True)
+    # parallel streams (2026-12-10): AGENTSERVE_INSTANCE=<x> runs its own server, container llama-<x> in
+    # compose project agentserve-<x>, on port AGENTSERVE_PORT. Unset, this is the single server as before.
+    inst, port = os.environ.get("AGENTSERVE_INSTANCE", ""), os.environ.get("AGENTSERVE_PORT", "18080")
+    env, proj = dict(os.environ), []
+    if inst:
+        env.update(LLAMA_CONTAINER=f"llama-{inst}", LLAMA_PORT=port)
+        proj = ["-p", f"agentserve-{inst}"]
+    subprocess.run(["docker", "compose", "-f", str(compose), *proj, *envs, "up", "-d", "--force-recreate", "llama"],
+                   check=True, capture_output=True, env=env)
     for _ in range(60):
         try:
-            urllib.request.urlopen("http://localhost:18080/health", timeout=2)
+            urllib.request.urlopen(f"http://localhost:{port}/health", timeout=2)
             time.sleep(2)
             return
         except Exception:

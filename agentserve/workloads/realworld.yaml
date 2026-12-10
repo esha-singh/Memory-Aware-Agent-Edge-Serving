@@ -1,0 +1,52 @@
+# Real-world workload, added on 2026-12-06 after the Phase 2 results on the six evaluation
+# workloads (so it is not part of the pre-registered evaluation). Its parameters are fixed here
+# before any method runs on it and are not tuned after.
+#
+# workday: one working day of a small shared inference server.
+#   arrivals   one real day of the BurstGPT conversation log (arrivals: day, agentserve/runner.py),
+#              compressed 24 h -> --duration (2 h: 12x). The seed picks the day among days whose
+#              busiest hour has 150+ requests. Hours keep their real relative load and their real
+#              arrival times within the hour; --rate sets the busiest hour's arrivals per minute
+#              (20/min, the load of the 4x4k evaluation workloads, so the peak is overload and the
+#              night is nearly idle).
+#   tasks      the calibration mix of the five config A types (the drifting workload's first
+#              segment), all fitted to WildChat and SWE-agent traces (archetypes.yaml).
+#   tools      agent tool calls fail 5 percent of the time; a failure costs a retry wait the
+#              scheduler is not told about (median 8 s, up to 40 s, two retries at most), as in
+#              flaky-tools at a quarter of its failure rate.
+# Run on config A (4 slots x 4096), K 4, --rate 20, --duration 7200, --task-timeout 900.
+
+archetypes:
+  tool-agent-rw:
+    note: tool-agent (archetypes.yaml) whose tool calls fail 5 percent of the time.
+    kind: agent
+    initial_ctx: {dist: lognormal, median: 300, sigma: 0.3, cap: 600}
+    output: {dist: lognormal, median: 85, sigma: 0.62}
+    max_tokens: 200
+    steps: {dist: lognormal, median: 4, sigma: 0.4, cap: 8}
+    tool_delay: {dist: pareto, xm: 0.4, alpha: 2.5, cap: 10}
+    growth: {dist: lognormal, median: 119, sigma: 1.0, cap: 300}
+    fail_prob: 0.05
+    retry_delay: {dist: lognormal, median: 8, sigma: 0.7, cap: 40}
+    max_retries: 2
+
+  coding-agent-small-rw:
+    note: coding-agent-small (archetypes.yaml) whose tool calls fail 5 percent of the time.
+    kind: agent
+    initial_ctx: 1200
+    output: {dist: lognormal, median: 85, sigma: 0.62}
+    max_tokens: 150
+    steps: {dist: lognormal, median: 5, sigma: 0.3, cap: 6}
+    tool_delay: {dist: pareto, xm: 1.0, alpha: 2.0, cap: 20}
+    growth: {dist: lognormal, median: 261, sigma: 0.8, cap: 330}
+    fail_prob: 0.05
+    retry_delay: {dist: lognormal, median: 8, sigma: 0.7, cap: 40}
+    max_retries: 2
+
+mixes:
+  workday:
+    layout: 4x4k
+    arrivals: day
+    trace: ../../data/raw/BurstGPT_1.csv
+    weights: {short-chat: 0.35, long-chat: 0.10, multi-turn-chat: 0.15, tool-agent-rw: 0.25, coding-agent-small-rw: 0.15}
+    note: One real BurstGPT day compressed 12x, peak hour at --rate per minute, agents' tools fail 5%.
