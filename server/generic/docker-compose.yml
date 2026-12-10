@@ -3,7 +3,7 @@ services:
   llama:
     image: ${LLAMA_IMAGE}
     container_name: llama
-    ports: ["${LLAMA_PORT}:8080"]
+    ports: ["127.0.0.1:${LLAMA_PORT}:8080"]
     volumes: ["../models:/models:ro"]
     mem_limit: ${MEM_CAP}
     memswap_limit: ${MEM_CAP}
@@ -16,7 +16,7 @@ services:
     image: gcr.io/cadvisor/cadvisor:v0.55.1
     container_name: cadvisor
     privileged: true
-    ports: ["${CADVISOR_PORT}:8080"]
+    ports: ["127.0.0.1:${CADVISOR_PORT}:8080"]
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -25,12 +25,12 @@ services:
   prometheus:
     image: prom/prometheus:v3.5.0
     container_name: prometheus
-    ports: ["9090:9090"]
+    ports: ["127.0.0.1:9090:9090"]
     volumes: ["./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
   grafana:
     image: grafana/grafana:12.1.0
     container_name: grafana
-    ports: ["3000:3000"]
+    ports: ["127.0.0.1:3000:3000"]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
