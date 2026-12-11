@@ -216,6 +216,8 @@ The main host then ran two streams, `local2/a.list` and `local2/b.list`. A secon
 ```bash
 python report/make_phase2_figures.py     # every Phase 2 figure, into report/figures_phase2/
 python report/phase2_tables.py           # every Phase 2 table, as LaTeX fragments in report/
+python report/make_latency_main.py       # main-body latency figure, into report/figures_phase2/
+python report/compact_allruns.py         # run list, one row per run: report/tab_allruns_compact.tex
 ```
 
-Both read `agentserve/results/`, including the summaries from `phase2_summaries`. To recompute those from the runs, run `phase2_all_runs.py`, `phase2_latency.py`, `adaptivity_analysis.py --out results/adaptivity_s1.json` and `contextual_offline.py --target workload --out results/contextual_offline_s1.json` from `agentserve/`.
+The first two read `agentserve/results/`, including the summaries from `phase2_summaries`. `make_latency_main.py` holds its numbers (the latency columns of `tab_latency.tex`) and needs no logs; `compact_allruns.py` reads the `tab_allruns.tex` that `phase2_tables.py` writes. To recompute those from the runs, run `phase2_all_runs.py`, `phase2_latency.py`, `adaptivity_analysis.py --out results/adaptivity_s1.json` and `contextual_offline.py --target workload --out results/contextual_offline_s1.json` from `agentserve/`.

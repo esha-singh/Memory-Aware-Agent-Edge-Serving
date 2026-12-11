@@ -79,7 +79,9 @@ Every figure, table and number can be rebuilt from the recorded runs here on a l
 │   ├── make_figures_v2.py   every Phase 1 figure, table and number
 │   ├── stage1_tables.py     stage 1 tables under the original score
 │   ├── make_phase2_figures.py  every Phase 2 figure
-│   └── phase2_tables.py     every Phase 2 table
+│   ├── make_latency_main.py  main-body latency figure
+│   ├── phase2_tables.py     every Phase 2 table
+│   └── compact_allruns.py   run list, one row per run
 └── REPRODUCE.md             server configurations, every set of runs and its command, procedure
 ```
 
@@ -112,6 +114,8 @@ python report/make_figures_v2.py --only fig_grid      # one figure
 python agentserve/analysis/rescore.py agentserve out/ # stage 1 evaluation score only
 python report/make_phase2_figures.py                  # Phase 2: all figures
 python report/phase2_tables.py                        # Phase 2: all tables
+python report/make_latency_main.py                    # Phase 2: main-body latency figure
+python report/compact_allruns.py                      # Phase 2: compact run list (after phase2_tables.py)
 ```
 
 Figures go to `report/figures_v2/` and `report/figures_phase2/`, tables to `report/`. All are generated locally and not tracked in git. The Phase 2 scripts read the run summaries in `agentserve/results/` (`phase2_all_runs.json` and others), which are unpacked with the runs. To recompute them from the runs:
